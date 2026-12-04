@@ -3,7 +3,7 @@
 <head>
 
 <meta charset="utf-8">
-<meta name="catalogo-version" content="20261204-precios-base">
+<meta name="catalogo-version" content="20261204-precios-base-medidas">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Distribuidora El Turco - Catálogo 04/12/2026</title>
@@ -1196,7 +1196,16 @@ const anterior=renderProductos;renderProductos=function(){anterior();if(categori
  const anterior = precioValor;
  const normalizar = codigo => String(codigo ?? '').trim().toUpperCase().replace(/\s+/g, '');
  Object.assign(PRECIOS_CATALOGO, precios);
- precioValor = function(producto) { const codigo = normalizar(producto && typeof producto === 'object' ? producto.codigo : producto); return Object.hasOwn(precios,codigo) ? precios[codigo] : anterior(producto); };
+ precioValor = function(producto) {
+   const ficha = producto && typeof producto === 'object' ? producto : null;
+   const codigo = normalizar(ficha ? ficha.codigo : producto);
+   if (/^J15[0-7]$/.test(codigo)) {
+     const medida = String(ficha?.subcategoria || ficha?.medida || '').trim();
+     return PRECIOS_VARIANTES[codigo + '|' + medida] ?? null;
+   }
+   // H1030: usar el mayor precio base válido cuando el código figure dos veces.
+   return Object.hasOwn(precios, codigo) ? precios[codigo] : anterior(producto);
+ };
  renderProductos(); renderCarrito();
 })();
 </script>
