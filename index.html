@@ -591,7 +591,36 @@ const FOTOS_NOVIEMBRE_12={"PS":"data:image/webp;base64,UklGRqAgAABXRUJQVlA4IJQgA
 (()=>{const p=productos.find(p=>p.categoria==='Desagües y accesorios sanitarios'&&String(p.codigo).trim()==='279');if(!p)throw new Error('Falta portarrejilla 279');p.foto=TURCO_IMG[111];p.fotos=[p.foto];renderProductos();})();
 </script>
 <script>
-(()=>{const datos=[['279','Portarrejilla 10 × 10 PVC ECO'],['261','Portarrejilla 10 × 10 PVC'],['262','Portarrejilla 15 × 15 PVC']];const foto=productos.find(p=>p.categoria==='Desagües y accesorios sanitarios'&&String(p.codigo).trim()==='279')?.foto;for(const [codigo,descripcion] of datos){const p=productos.find(p=>p.categoria==='Desagües y accesorios sanitarios'&&String(p.codigo).trim()===codigo);if(!p)throw new Error('Falta portarrejilla '+codigo);Object.assign(p,{subcategoria:'Portarrejillas',descripcion,medida:'',foto,fotos:foto?[foto]:[]});}renderProductos();})();
+(() => {
+  const categoria = 'Desagües y accesorios sanitarios';
+  const datos = [
+    ['279', 'Portarrejilla 10 × 10 PVC ECO'],
+    ['261', 'Portarrejilla 10 × 10 PVC'],
+    ['262', 'Portarrejilla 15 × 15 PVC'],
+    ['282', 'Portarrejilla 20 × 20 PVC']
+  ];
+  const buscar = codigo => productos.find(p =>
+    p.categoria === categoria && String(p.codigo).trim() === codigo
+  );
+  const foto = buscar('279')?.foto;
+  for (const [codigo, descripcion] of datos) {
+    let producto = buscar(codigo);
+    if (!producto) {
+      if (codigo !== '282') throw new Error('Falta portarrejilla ' + codigo);
+      const id = Math.max(0, ...productos.map(p => Number(p.id) || 0)) + 1;
+      producto = {id, codigo, categoria, origen: 'EL TURCO 10-12-2026'};
+      productos.push(producto);
+    }
+    Object.assign(producto, {
+      subcategoria: 'Portarrejillas',
+      descripcion,
+      medida: '',
+      foto,
+      fotos: foto ? [foto] : []
+    });
+  }
+  renderProductos();
+})();
 </script>
 <script>
 (()=>{const p=productos.find(p=>p.categoria==='Desagües y accesorios sanitarios'&&String(p.codigo).trim()==='277');if(!p)throw new Error('Falta rejilla 277');p.foto=TURCO_IMG[112];p.fotos=[p.foto];renderProductos();})();
