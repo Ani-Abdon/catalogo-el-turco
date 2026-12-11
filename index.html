@@ -1319,5 +1319,21 @@ const anterior=renderProductos;renderProductos=function(){anterior();if(categori
   }
 })();
 </script>
+<script>
+(() => {
+  const referencia = productos.find(p => p.categoria === 'Latyn Fusión' && p.codigo === 'LT20');
+  if (!referencia) throw new Error('Falta la cupla Latyn de referencia LT20');
+  const id = Math.max(0, ...productos.map(p => Number(p.id) || 0)) + 1;
+  productos.push({
+    ...referencia,
+    id,
+    codigo: 'LT21',
+    descripcion: 'CUPLA C/INSERTO METÁLICO HEMBRA 32 x 3/4',
+    medida: '32 × ¾″',
+    origen: 'EL TURCO 10-12-2026'
+  });
+  renderProductos();
+})();
+</script>
 </body>
 </html>
