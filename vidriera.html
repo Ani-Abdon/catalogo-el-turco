@@ -28,7 +28,8 @@ input,select{width:100%;min-height:44px;padding:8px 12px;border:1px solid var(--
 #status{margin:16px 0 10px}
 .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
 article{display:flex;flex-direction:column;min-width:0;overflow:hidden;border:1px solid var(--line);border-radius:14px;background:white}
-.preview{display:grid;place-items:center;aspect-ratio:4/3;padding:10px;border-bottom:1px solid var(--line);color:var(--muted);font-size:14px}
+.preview{position:relative;display:grid;place-items:center;width:100%;aspect-ratio:4/3;flex:none;overflow:hidden;border-bottom:1px solid var(--line);color:var(--muted);font-size:14px}
+.preview img{position:absolute;inset:0;display:block;padding:12px;object-fit:contain;object-position:center}
 img{width:100%;height:100%;min-height:0;object-fit:contain}
 .content{display:flex;flex:1;flex-direction:column;gap:8px;padding:12px;overflow-wrap:anywhere}
 h2{margin:0;font-size:16px}
@@ -125,6 +126,7 @@ const photo = byId('photo');
 const products = JSON.parse(byId('catalog-data').textContent);
 const groups = new Map();
 const categories = new Map();
+const sortLabels = new Intl.Collator('es-AR', {sensitivity: 'base', numeric: true});
 
 for (const [code, name, section, family, size, images, page] of products) {
   const sectionKey = normalize(section);
@@ -137,7 +139,15 @@ for (const [code, name, section, family, size, images, page] of products) {
     search: normalize([code, name, section, family, size, page ? 'página ' + page : ''].join(' '))
   });
 }
-for (const [key, label] of [...categories].sort((a, b) => a[1].localeCompare(b[1], 'es'))) {
+const orderedGroups = [...groups.values()].sort((a, b) =>
+  sortLabels.compare(categories.get(a.sectionKey), categories.get(b.sectionKey)) ||
+  sortLabels.compare(a.title, b.title)
+);
+for (const group of orderedGroups) {
+  group.items.sort((a, b) => sortLabels.compare(a.code, b.code));
+}
+
+for (const [key, label] of [...categories].sort((a, b) => sortLabels.compare(a[1], b[1]))) {
   category.add(new Option(label, key));
 }
 
@@ -191,6 +201,7 @@ function card(group) {
     const image = document.createElement('img');
     image.alt = group.title;
     image.loading = 'lazy';
+    image.decoding = 'async';
     image.addEventListener('error', () => { preview.textContent = 'Sin foto disponible'; }, {once: true});
     image.src = source;
     preview.replaceChildren(image);
@@ -217,7 +228,7 @@ function renderMore() {
 function filter() {
   const terms = normalize(query.value).split(/\s+/).filter(Boolean);
   matches = [];
-  for (const group of groups.values()) {
+  for (const group of orderedGroups) {
     if (category.value && category.value !== group.sectionKey) continue;
     const items = group.items.filter(item => terms.every(term => item.search.includes(term)));
     if (items.length) matches.push({...group, items});
