@@ -257,8 +257,11 @@ function card(group) {
   const info = el('div', '', 'content');
   const view = el('button', 'Ver ficha', 'btn');
   view.addEventListener('click', () => openDetail(group));
-  info.append(el('h2', single ? first.name : group.title),
-    el('p', single ? [first.code, first.size].filter(Boolean).join(' · ') : group.items.length + ' variantes', 'meta'),
+  // Una variante puede tener solamente la medida como descripción.
+  const medida = single && /^\s*\d/.test(first.name) && first.name !== group.title;
+  const titulo = medida ? group.title + ' · ' + first.name : single ? first.name : group.title;
+  info.append(el('h2', titulo),
+    el('p', single ? [first.code, medida && first.size === first.name ? '' : first.size].filter(Boolean).join(' · ') : group.items.length + ' variantes', 'meta'),
     el('p', 'Precio exclusivo para clientes', 'meta'), view);
   article.append(preview, info);
   return article;
